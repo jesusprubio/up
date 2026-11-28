@@ -55,6 +55,35 @@ func TestOptionsParse(t *testing.T) {
 			t.Fatalf("unexpected options: %+v", opts)
 		}
 	})
+	t.Run("detects the guide command", func(t *testing.T) {
+		tests := []struct {
+			args  []string
+			guide bool
+		}{
+			{[]string{"guide"}, true},
+			{[]string{"-nstd", "guide"}, true},
+			{[]string{"guide", "-nstd"}, true},
+			{[]string{"-nstd", "guide", "-nc"}, true},
+			// A domain named 'guide'.
+			{[]string{"-p", "dns", "guide"}, false},
+		}
+		for _, tt := range tests {
+			opts, err := parseTestOptions(tt.args...)
+			if err != nil {
+				t.Fatalf("%v: %v", tt.args, err)
+			}
+			if opts.Guide != tt.guide {
+				t.Fatalf("%v: got guide %v, want %v", tt.args, opts.Guide,
+					tt.guide)
+			}
+		}
+	})
+	t.Run("rejects arguments after the guide command", func(t *testing.T) {
+		_, err := parseTestOptions("guide", "example.com")
+		if err == nil {
+			t.Fatal("got nil, want error")
+		}
+	})
 	t.Run("supports the version flag", func(t *testing.T) {
 		for _, arg := range []string{"-v", "--version"} {
 			opts, err := parseTestOptions(arg)
