@@ -50,15 +50,16 @@ const (
 	1 Any other error occurred.
 	`
 	targetConcurrency = 5 // stdin inputs
-	guideCmd          = "guide"
 	exitNoResponse    = 2
 )
 
 // Set at build time by GoReleaser ('-X main.version=...').
 var version string
 
-// Returns the version set at build time, the module version when installed
-// with 'go install' or "dev".
+// Returns the version set at build time, the module version or "dev" when
+// there is none ('go run', tests). The module version is the release with
+// 'go install', and a pseudo-version from git with a local 'go build'
+// (e.g. '1.4.1-0.20261128164340-bff4cd8d23b7').
 func appVersion() string {
 	if version != "" {
 		return version
@@ -79,10 +80,6 @@ func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
 		Level: lvl,
 	}))
-	if len(os.Args) == 2 && os.Args[1] == guideCmd {
-		fmt.Print(internal.Guide)
-		return
-	}
 	var opts internal.Options
 	err := opts.Parse()
 	if err != nil {
@@ -95,6 +92,10 @@ func main() {
 	}
 	if opts.Version {
 		fmt.Println(appVersion())
+		return
+	}
+	if opts.Guide {
+		fmt.Print(internal.Guide)
 		return
 	}
 	if opts.Debug {

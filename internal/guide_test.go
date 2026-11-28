@@ -15,8 +15,9 @@ func TestGuide(t *testing.T) {
 		{"json", "-j"},
 		{"single protocol", "-p "},
 		{"dns resolver", "-dr "},
-		{"exit no responses", "`2`"},
-		{"exit error", "`1`"},
+		{"exit ok", "`0`: at least one response"},
+		{"exit no responses", "`2`: no responses"},
+		{"exit error", "`1`: any other error"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

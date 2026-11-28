@@ -12,6 +12,8 @@ import (
 	"time"
 )
 
+const guideCmd = "guide"
+
 const targetDesc = "Target, format depends on the protocol: URL (http), " +
 	"host:port (tcp), domain (dns). Requires a single protocol"
 
@@ -49,6 +51,8 @@ type Options struct {
 	Help bool
 	// Show the version.
 	Version bool
+	// Show the guide for scripts and AI agents ('guide' command).
+	Guide bool
 	// Disable stardard input target reading.
 	NoStdin bool
 }
@@ -117,8 +121,23 @@ func (opts *Options) parse(fs *flag.FlagSet, args []string) error {
 	if err != nil {
 		return err
 	}
+	// 'guide' is a command unless it is a domain to probe ('-p dns guide').
+	rest := fs.Args()
+	if len(rest) > 0 && rest[0] == guideCmd && protocol == "" &&
+		opts.Target == "" {
+		opts.Guide = true
+		// Flags after the command ('up guide -nstd').
+		err = fs.Parse(rest[1:])
+		if err != nil {
+			return err
+		}
+		if fs.NArg() > 0 {
+			return fmt.Errorf("unexpected arguments: %v", fs.Args())
+		}
+		return nil
+	}
 	opts.Protocols = splitList(protocol)
-	opts.Targets = fs.Args()
+	opts.Targets = rest
 	return opts.validate()
 }
 
