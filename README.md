@@ -11,18 +11,18 @@ Troubleshoot problems with your Internet connection based on different
 
 ## Install
 
-### Binary Release
-
-You can manually download a binary release for Linux, OSX, Windows or FreeBSD
-from the [releases](https://github.com/jesusprubio/up/releases) page.
-
-### Go
-
-Please notice `latest` will install the dev version.
+Linux and macOS:
 
 ```sh
-go install -ldflags="-s -w" -v github.com/jesusprubio/up@latest
+curl -fsSL https://i.jpillora.com/jesusprubio/up! | bash
 ```
+
+Windows: download `up_<version>_windows_amd64.zip` from the
+[latest release](https://github.com/jesusprubio/up/releases/latest).
+[WinGet](https://github.com/microsoft/winget-pkgs) support is coming soon.
+
+Homebrew, packages for your distribution and the rest of options in
+[INSTALL.md](INSTALL.md).
 
 ## Use
 
@@ -56,12 +56,15 @@ received, `1` any other error.
 
 ### Scripts and AI agents
 
+- `up guide` prints everything an agent needs (recipes, output, exit
+  statuses): put "run `up guide` first" in the agent prompt.
 - Always set a count (`-c`), by default `up` runs forever.
 - Use `-nstd` when not piping targets, to avoid waiting for the standard input.
-- `up -nstd -c 3 -sum -j` gives a short JSON verdict, or check only the exit
-  status.
+- Bound slow calls with `-t` (timeout per request).
+- Read the default text output, it is compact; `-j` is to extract fields
+  (e.g. with `jq`), or check only the exit status.
 
 [doc-img]: https://pkg.go.dev/badge/github.com/jesusprubio/up
 [doc]: https://pkg.go.dev/github.com/jesusprubio/up
-[ci-img]: https://github.com/jesusprubio/up/workflows/CI/badge.svg
-[ci]: https://github.com/jesusprubio/up/workflows/go.yml
+[ci-img]: https://github.com/jesusprubio/up/actions/workflows/ci.yml/badge.svg
+[ci]: https://github.com/jesusprubio/up/actions/workflows/ci.yml

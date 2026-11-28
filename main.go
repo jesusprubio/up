@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"os/signal"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -35,6 +36,9 @@ const (
 	object: {"up","protocols":[{"protocol","up","ok","failed","avg_ms",
 	"last_error"}]}
 
+	SCRIPTS AND AI AGENTS
+	Run "up guide" for recipes, output details and how to diagnose.
+
 	TARGETS
 	Targets can be passed with -tg, as arguments after the flags or through
 	the standard input (one per line). They require a single protocol (-p).
@@ -46,8 +50,25 @@ const (
 	1 Any other error occurred.
 	`
 	targetConcurrency = 5 // stdin inputs
+	guideCmd          = "guide"
 	exitNoResponse    = 2
 )
+
+// Set at build time by GoReleaser ('-X main.version=...').
+var version string
+
+// Returns the version set at build time, the module version when installed
+// with 'go install' or "dev".
+func appVersion() string {
+	if version != "" {
+		return version
+	}
+	info, ok := debug.ReadBuildInfo()
+	if ok && info.Main.Version != "" && info.Main.Version != "(devel)" {
+		return strings.TrimPrefix(info.Main.Version, "v")
+	}
+	return "dev"
+}
 
 func main() {
 	ctx, cancel := context.WithCancel(context.Background())
@@ -58,6 +79,10 @@ func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{
 		Level: lvl,
 	}))
+	if len(os.Args) == 2 && os.Args[1] == guideCmd {
+		fmt.Print(internal.Guide)
+		return
+	}
 	var opts internal.Options
 	err := opts.Parse()
 	if err != nil {
@@ -67,6 +92,10 @@ func main() {
 		fmt.Fprintf(os.Stderr, "%s\n", appDesc)
 		flag.CommandLine.Usage()
 		os.Exit(1)
+	}
+	if opts.Version {
+		fmt.Println(appVersion())
+		return
 	}
 	if opts.Debug {
 		lvl.Set(slog.LevelDebug)

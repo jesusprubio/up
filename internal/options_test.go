@@ -55,6 +55,17 @@ func TestOptionsParse(t *testing.T) {
 			t.Fatalf("unexpected options: %+v", opts)
 		}
 	})
+	t.Run("supports the version flag", func(t *testing.T) {
+		for _, arg := range []string{"-v", "--version"} {
+			opts, err := parseTestOptions(arg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !opts.Version {
+				t.Fatalf("%s: version not set", arg)
+			}
+		}
+	})
 	t.Run("splits a protocol list", func(t *testing.T) {
 		opts, err := parseTestOptions("-p", "http, dns,")
 		if err != nil {
