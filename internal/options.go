@@ -129,7 +129,7 @@ func (opts *Options) parse(fs *flag.FlagSet, args []string) error {
 		// Flags after the command ('up guide -nstd').
 		err = fs.Parse(rest[1:])
 		if err != nil {
-			return err
+			return fmt.Errorf("parsing guide command flags: %w", err)
 		}
 		if fs.NArg() > 0 {
 			return fmt.Errorf("unexpected arguments: %v", fs.Args())
