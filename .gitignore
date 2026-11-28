@@ -21,4 +21,4 @@ dist/
 # VS Code
 .vscode/
 # Binaries
-up
+/up

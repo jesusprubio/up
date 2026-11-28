@@ -10,7 +10,7 @@ builds:
   - id: up
     binary: up
     ldflags:
-      - -extldflags "-static" -s -w -X main.commit={{.Commit}} -X main.date={{.Date}} -X main.builtBy=goreleaser -X main.Version={{.Version}} -X main.Revision={{.ShortCommit}}
+      - -extldflags "-static" -s -w -X main.version={{.Version}}
     env:
       - CGO_ENABLED=0
     goos:
@@ -39,7 +39,7 @@ builds:
   - id: up-win
     binary: up
     ldflags:
-      - -extldflags "-static" -s -w -X main.commit={{.Commit}} -X main.date={{.Date}} -X main.builtBy=goreleaser -X main.Version={{.Version}} -X main.Revision={{.ShortCommit}}
+      - -extldflags "-static" -s -w -X main.version={{.Version}}
     env:
       - CGO_ENABLED=0
     goos:

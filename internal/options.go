@@ -47,6 +47,8 @@ type Options struct {
 	Debug bool
 	// Show app documentation.
 	Help bool
+	// Show the version.
+	Version bool
 	// Disable stardard input target reading.
 	NoStdin bool
 }
@@ -104,6 +106,7 @@ func (opts *Options) parse(fs *flag.FlagSet, args []string) error {
 	boolean(&opts.NoColor, "nc", "no-color", "Disable color output")
 	boolean(&opts.Debug, "vv", "verbose", "Verbose output")
 	boolean(&opts.Help, "h", "help", "Show app documentation")
+	boolean(&opts.Version, "v", "version", "Show the version")
 	boolean(&opts.NoStdin, "nstd", "no-stdin",
 		"Disable standard input target reading")
 	fs.Usage = func() { printUsage(fs.Output(), filepath.Base(fs.Name()), defs) }
@@ -121,7 +124,8 @@ func (opts *Options) parse(fs *flag.FlagSet, args []string) error {
 
 // Prints the usage with the short and long name of each flag.
 func printUsage(w io.Writer, name string, defs []flagDef) {
-	fmt.Fprintf(w, "Usage: %s [flags] [target ...]\n\nFlags:\n", name)
+	fmt.Fprintf(w, "Usage: %s [flags] [target ...]\n", name)
+	fmt.Fprintf(w, "       %s guide\n\nFlags:\n", name)
 	for _, d := range defs {
 		names := fmt.Sprintf("-%s, --%s", d.short, d.long)
 		if d.arg != "" {
